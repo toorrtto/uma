@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🏇 競馬ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a5c2a;
+    --green-light: #2d8a42;
+    --green-dark: #0d3318;
+    --gold: #c8a84b;
+    --gold-light: #e8cc7a;
+    --cream: #f5f0e8;
+    --brown: #5c3d1e;
+    --red: #c0392b;
+    --blue: #1a3a6b;
+    --text: #1a1a1a;
+    --text-light: #666;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(0,0,0,0.15);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--green-dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 60%, var(--green-light) 100%);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .header-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    font-size: 2rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+
+  .logo-text {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .logo-sub {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.1em;
+    display: block;
+    font-family: 'Bebas Neue', sans-serif;
+  }
+
+  /* ===== NAVIGATION TABS ===== */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-tab {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-tab.active {
+    background: var(--gold);
+    color: var(--green-dark);
+  }
+
+  .nav-tab:not(.active) {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+  }
+
+  .nav-tab:not(.active):hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== SECTION TITLE ===== */
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+  }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--cream);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--gold);
+  }
+
+  /* ===== FORM ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .nav-tab { padding: 8px 10px; font-size: 0.72rem; }
+    .logo-text { font-size: 1.1rem; }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--brown);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  input, select, textarea {
+    padding: 10px 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--green-light);
+  }
+
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    padding: 11px 22px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    color: white;
+    box-shadow: 0 3px 12px rgba(26,92,42,0.35);
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(26,92,42,0.45); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--green-dark);
+    box-shadow: 0 3px 12px rgba(200,168,75,0.35);
+  }
+
+  .btn-gold:hover { transform: translateY(-1px); }
+
+  .btn-danger {
+    background: #e74c3c;
+    color: white;
+    font-size: 0.75rem;
+    padding: 6px 12px;
+  }
+
+  .btn-sm { padding: 7px 14px; font-size: 0.78rem; }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* ===== RACE ENTRY LIST ===== */
+  .race-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .race-item {
+    background: white;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-left: 4px solid var(--green-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .race-item:hover {
+    transform: translateX(3px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+
+  .race-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .race-name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--green-dark);
+  }
+
+  .race-date {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    white-space: nowrap;
+  }
+
+  .race-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: var(--text-light);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .badge-win { background: #ffd700; color: #7a5500; }
+  .badge-place { background: #c0c0c0; color: #444; }
+  .badge-show { background: #cd7f32; color: white; }
+  .badge-lose { background: #eee; color: #999; }
+  .badge-pending { background: #e8f5e9; color: var(--green); }
+
+  .result-profit {
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .profit-pos { color: var(--red); }
+  .profit-neg { color: var(--blue); }
+
+  .delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #ccc;
+    font-size: 1.1rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+  .delete-btn:hover { color: var(--red); }
+
+  /* ===== STATS ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-top: 3px solid var(--gold);
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--green-dark);
+    line-height: 1;
+  }
+
+  .stat-value.red { color: var(--red); }
+  .stat-value.blue { color: var(--blue); }
+
+  /* ===== CHART ===== */
+  .chart-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .chart-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chart-label {
+    font-size: 0.75rem;
+    width: 70px;
+    text-align: right;
+    color: var(--text-light);
+    flex-shrink: 0;
+  }
+
+  .chart-bar-bg {
+    flex: 1;
+    height: 22px;
+    background: #eee;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .chart-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: white;
+    min-width: 30px;
+  }
+
+  /* ===== FILTER BAR ===== */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 700;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--gold);
+    color: var(--green-dark);
+    border-color: var(--gold);
+  }
+
+  /* ===== NOTES ===== */
+  .note-item {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-left: 4px solid var(--gold);
+    position: relative;
+  }
+
+  .note-horse {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--green-dark);
+    margin-bottom: 4px;
+  }
+
+  .note-text {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .note-date {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.9rem;
+  }
+
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green-dark);
+    color: var(--gold-light);
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 1px solid var(--gold);
+    box-shadow: var(--shadow);
+    transition: transform 0.3s;
+    z-index: 1000;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+    border-top: 4px solid var(--gold);
+  }
+
+  .modal-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  /* ===== DETAIL VIEW ===== */
+  .detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .detail-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .detail-table td:first-child {
+    font-weight: 700;
+    color: var(--brown);
+    width: 40%;
+  }
+
+  /* ===== SEARCH ===== */
+  .search-input-wrap {
+    position: relative;
+    margin-bottom: 14px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+    font-size: 1rem;
+  }
+
+  /* ===== HORSE TRACKER ===== */
+  .horse-item {
+    background: white;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+  }
+
+  .horse-avatar {
+    font-size: 2rem;
+    width: 48px;
+    height: 48px;
+    background: var(--cream);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid var(--gold);
+  }
+
+  .horse-info { flex: 1; }
+
+  .horse-name {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--green-dark);
+  }
+
+  .horse-meta {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .horse-record {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--green);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== DATA EXPORT ===== */
+  .data-section {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .data-section p {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  .data-title {
+    color: var(--gold-light);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🏇</span>
+      <div>
+        <span class="logo-text">競馬ノート</span>
+        <span class="logo-sub">KEIBA NOTEBOOK</span>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('races')">レース</button>
+      <button class="nav-tab" onclick="showPage('stats')">成績</button>
+      <button class="nav-tab" onclick="showPage('horses')">馬メモ</button>
+      <button class="nav-tab" onclick="showPage('data')">データ</button>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ======== PAGE: RACES ======== -->
+  <div class="page active" id="page-races">
+
+    <!-- Add Race Card -->
+    <div class="card">
+      <div class="section-title">🏆 レース結果を追加</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>レース名</label>
+          <input type="text" id="r-name" placeholder="日本ダービー など" />
+        </div>
+        <div class="form-group">
+          <label>開催日</label>
+          <input type="date" id="r-date" />
+        </div>
+        <div class="form-group">
+          <label>競馬場</label>
+          <select id="r-venue">
+            <option value="">選択</option>
+            <option>東京</option><option>中山</option><option>阪神</option>
+            <option>京都</option><option>中京</option><option>新潟</option>
+            <option>札幌</option><option>函館</option><option>福島</option>
+            <option>小倉</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>グレード</label>
+          <select id="r-grade">
+            <option value="">–</option>
+            <option>G1</option><option>G2</option><option>G3</option>
+            <option>オープン</option><option>3勝クラス</option>
+            <option>2勝クラス</option><option>1勝クラス</option><option>未勝利</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>距離</label>
+          <input type="text" id="r-dist" placeholder="2400m" />
+        </div>
+        <div class="form-group">
+          <label>馬場状態</label>
+          <select id="r-track">
+            <option value="">–</option>
+            <option>良</option><option>稍重</option><option>重</option><option>不良</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>本命馬</label>
+          <input type="text" id="r-horse" placeholder="イクイノックス など" />
+        </div>
+        <div class="form-group">
+          <label>馬番</label>
+          <input type="number" id="r-num" placeholder="5" min="1" max="18" />
+        </div>
+        <div class="form-group">
+          <label>馬券種別</label>
+          <select id="r-bet-type">
+            <option value="">–</option>
+            <option>単勝</option><option>複勝</option><option>馬連</option>
+            <option>馬単</option><option>ワイド</option><option>三連複</option>
+            <option>三連単</option><option>WIN5</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>購入金額 (円)</label>
+          <input type="number" id="r-stake" placeholder="1000" min="0" />
+        </div>
+        <div class="form-group">
+          <label>払戻金額 (円)</label>
+          <input type="number" id="r-payout" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label>結果</label>
+          <select id="r-result">
+            <option value="pending">未定</option>
+            <option value="win">的中 🎉</option>
+            <option value="lose">外れ</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>メモ・予想メモ</label>
+          <textarea id="r-memo" placeholder="展開予想、調教評価など自由に書いてください..."></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addRace()">＋ 追加する</button>
+        <button class="btn btn-sm" onclick="clearForm()" style="background:#eee;color:#666;">クリア</button>
+      </div>
+    </div>
+
+    <!-- Filter & List -->
+    <div class="section-title">📋 レース一覧</div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('all', this)">すべて</button>
+      <button class="filter-btn" onclick="setFilter('win', this)">的中</button>
+      <button class="filter-btn" onclick="setFilter('lose', this)">外れ</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">未定</button>
+    </div>
+    <div class="search-input-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="search-input" placeholder="レース名・馬名で検索..." oninput="renderRaces()" />
+    </div>
+    <div class="race-list" id="race-list"></div>
+  </div>
+
+  <!-- ======== PAGE: STATS ======== -->
+  <div class="page" id="page-stats">
+    <div class="section-title">📊 戦績・収支サマリー</div>
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <div class="card">
+      <div class="section-title">💰 月別収支</div>
+      <div class="chart-bar-wrap" id="monthly-chart"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🏟️ 競馬場別 的中率</div>
+      <div class="chart-bar-wrap" id="venue-chart"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🎯 馬券種別 回収率</div>
+      <div class="chart-bar-wrap" id="bettype-chart"></div>
+    </div>
+  </div>
+
+  <!-- ======== PAGE: HORSES ======== -->
+  <div class="page" id="page-horses">
+    <div class="card">
+      <div class="section-title">🐴 馬メモを追加</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>馬名</label>
+          <input type="text" id="h-name" placeholder="ドウデュース など" />
+        </div>
+        <div class="form-group">
+          <label>性別・年齢</label>
+          <input type="text" id="h-age" placeholder="牡5 など" />
+        </div>
+        <div class="form-group">
+          <label>調教師</label>
+          <input type="text" id="h-trainer" placeholder="友道康夫 など" />
+        </div>
+        <div class="form-group">
+          <label>騎手</label>
+          <input type="text" id="h-jockey" placeholder="武豊 など" />
+        </div>
+        <div class="form-group full">
+          <label>評価メモ</label>
+          <textarea id="h-note" placeholder="得意条件、苦手な馬場、最近の調子など自由に..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>評価 ★</label>
+          <select id="h-rating">
+            <option value="5">★★★★★ 最高</option>
+            <option value="4">★★★★☆ 良い</option>
+            <option value="3" selected>★★★☆☆ 普通</option>
+            <option value="2">★★☆☆☆ やや難</option>
+            <option value="1">★☆☆☆☆ 注意</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ウォッチ</label>
+          <select id="h-watch">
+            <option value="1">👀 注目馬</option>
+            <option value="0">–</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addHorse()">＋ 追加する</button>
+      </div>
+    </div>
+
+    <div class="section-title">🐎 馬メモ一覧</div>
+    <div class="search-input-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="horse-search" placeholder="馬名・騎手で検索..." oninput="renderHorses()" />
+    </div>
+    <div id="horse-list"></div>
+  </div>
+
+  <!-- ======== PAGE: DATA ======== -->
+  <div class="page" id="page-data">
+    <div class="section-title">💾 データ管理</div>
+
+    <div class="data-section">
+      <div class="data-title">📤 データをエクスポート（JSON）</div>
+      <p>すべてのレース結果・馬メモをJSONファイルとしてiPadに保存できます。GitHubのリポジトリに <code>data.json</code> として追加することも可能です。</p>
+      <button class="btn btn-gold" onclick="exportData()">💾 JSONでダウンロード</button>
+    </div>
+
+    <div class="data-section">
+      <div class="data-title">📥 データをインポート（JSON）</div>
+      <p>以前エクスポートしたJSONファイルを読み込んでデータを復元できます。</p>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+      <button class="btn btn-gold" onclick="document.getElementById('import-file').click()">📂 JSONを読み込む</button>
+    </div>
+
+    <div class="data-section">
+      <div class="data-title">📊 CSVエクスポート（レース結果）</div>
+      <p>レース結果をCSV形式でダウンロードできます。Excel・Numbersで開けます。</p>
+      <button class="btn btn-gold" onclick="exportCSV()">📊 CSVでダウンロード</button>
+    </div>
+
+    <div class="data-section">
+      <div class="data-title">🔗 GitHubでの共有方法</div>
+      <p>このHTMLファイルをGitHubリポジトリにpushし、<strong>GitHub Pages</strong>を有効にすると、iPadのSafariからもアクセスできます。URLをブックマークすれば素早くアクセス可能です。</p>
+      <p>データはブラウザの<strong>localStorage</strong>に自動保存されます。複数デバイスで共有する場合はJSONエクスポート→インポートをご利用ください。</p>
+    </div>
+
+    <div class="data-section">
+      <div class="data-title" style="color:#e74c3c;">⚠️ データをリセット</div>
+      <p style="color:rgba(255,100,100,0.8);">すべてのデータが削除されます。この操作は元に戻せません。</p>
+      <button class="btn btn-danger" onclick="resetData()">🗑️ 全データを削除</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">レース詳細</div>
+    <div id="modal-body"></div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn btn-sm" style="background:#eee;color:#666;" onclick="document.getElementById('detail-modal').classList.remove('open')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================
+// STATE & STORAGE
+// ============================
+let state = {
+  races: [],
+  horses: [],
+  filter: 'all'
+};
+
+function save() {
+  try {
+    localStorage.setItem('keiba-app-v2', JSON.stringify(state));
+  } catch(e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('keiba-app-v2');
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {}
+}
+
+// ============================
+// PAGE NAVIGATION
+// ============================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'stats') renderStats();
+}
+
+// ============================
+// TOAST
+// ============================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============================
+// RACE CRUD
+// ============================
+function addRace() {
+  const name = document.getElementById('r-name').value.trim();
+  if (!name) { showToast('⚠️ レース名を入力してください'); return; }
+  const stake = parseFloat(document.getElementById('r-stake').value) || 0;
+  const payout = parseFloat(document.getElementById('r-payout').value) || 0;
+  const race = {
+    id: Date.now(),
+    name,
+    date: document.getElementById('r-date').value,
+    venue: document.getElementById('r-venue').value,
+    grade: document.getElementById('r-grade').value,
+    dist: document.getElementById('r-dist').value,
+    track: document.getElementById('r-track').value,
+    horse: document.getElementById('r-horse').value,
+    num: document.getElementById('r-num').value,
+    betType: document.getElementById('r-bet-type').value,
+    stake,
+    payout,
+    result: document.getElementById('r-result').value,
+    memo: document.getElementById('r-memo').value,
+  };
+  state.races.unshift(race);
+  save();
+  renderRaces();
+  clearForm();
+  showToast('✅ レースを追加しました！');
+}
+
+function clearForm() {
+  ['r-name','r-dist','r-horse','r-num','r-stake','r-payout','r-memo'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  ['r-date','r-venue','r-grade','r-track','r-bet-type'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('r-result').value = 'pending';
+}
+
+function deleteRace(id, e) {
+  e.stopPropagation();
+  if (!confirm('このレースを削除しますか？')) return;
+  state.races = state.races.filter(r => r.id !== id);
+  save();
+  renderRaces();
+  showToast('🗑️ 削除しました');
+}
+
+function setFilter(f, btn) {
+  state.filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRaces();
+}
+
+function renderRaces() {
+  const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+  let list = state.races.filter(r => {
+    if (state.filter !== 'all' && r.result !== state.filter) return false;
+    if (q && !r.name.toLowerCase().includes(q) && !(r.horse||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const el = document.getElementById('race-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🏁</div>レースがありません</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(r => {
+    const profit = r.payout - r.stake;
+    const profitStr = r.stake ? (profit >= 0 ? `<span class="result-profit profit-pos">+${profit.toLocaleString()}円</span>` : `<span class="result-profit profit-neg">${profit.toLocaleString()}円</span>`) : '';
+    const badgeMap = { win: 'badge-win', lose: 'badge-lose', pending: 'badge-pending' };
+    const labelMap = { win: '的中', lose: '外れ', pending: '未定' };
+    return `<div class="race-item" onclick="showDetail(${r.id})">
+      <button class="delete-btn" onclick="deleteRace(${r.id}, event)">✕</button>
+      <div class="race-item-header">
+        <span class="race-name">${r.name}${r.grade ? ` <small style="font-size:0.75rem;color:var(--gold)">[${r.grade}]</small>` : ''}</span>
+        <span class="race-date">${r.date || '–'}</span>
+      </div>
+      <div class="race-meta">
+        ${r.venue ? `<span>📍${r.venue}</span>` : ''}
+        ${r.dist ? `<span>📏${r.dist}</span>` : ''}
+        ${r.track ? `<span>🌿${r.track}</span>` : ''}
+        ${r.horse ? `<span>🐴${r.horse}</span>` : ''}
+        ${r.betType ? `<span>🎫${r.betType}</span>` : ''}
+        ${r.stake ? `<span>💴${r.stake.toLocaleString()}円</span>` : ''}
+        ${profitStr}
+        <span class="badge ${badgeMap[r.result]}">${labelMap[r.result]}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================
+// DETAIL MODAL
+// ============================
+function showDetail(id) {
+  const r = state.races.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('modal-title').textContent = r.name;
+  const profit = r.payout - r.stake;
+  document.getElementById('modal-body').innerHTML = `
+    <table class="detail-table">
+      <tr><td>日付</td><td>${r.date||'–'}</td></tr>
+      <tr><td>競馬場</td><td>${r.venue||'–'}</td></tr>
+      <tr><td>グレード</td><td>${r.grade||'–'}</td></tr>
+      <tr><td>距離</td><td>${r.dist||'–'}</td></tr>
+      <tr><td>馬場</td><td>${r.track||'–'}</td></tr>
+      <tr><td>本命馬</td><td>${r.horse||'–'} ${r.num ? `（${r.num}番）`:''}</td></tr>
+      <tr><td>馬券種別</td><td>${r.betType||'–'}</td></tr>
+      <tr><td>購入金額</td><td>${r.stake ? r.stake.toLocaleString()+'円' : '–'}</td></tr>
+      <tr><td>払戻金額</td><td>${r.payout ? r.payout.toLocaleString()+'円' : '–'}</td></tr>
+      <tr><td>損益</td><td style="font-weight:700;color:${profit>=0?'var(--red)':'var(--blue)'}">${r.stake?(profit>=0?'+':'')+profit.toLocaleString()+'円':'–'}</td></tr>
+      <tr><td>結果</td><td>${{win:'🎉 的中',lose:'❌ 外れ',pending:'⏳ 未定'}[r.result]}</td></tr>
+    </table>
+    ${r.memo ? `<div style="margin-top:14px;padding:12px;background:#f9f6f0;border-radius:8px;font-size:0.85rem;line-height:1.7;white-space:pre-wrap;">${r.memo}</div>` : ''}
+  `;
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target.id === 'detail-modal') document.getElementById('detail-modal').classList.remove('open');
+}
+
+// ============================
+// STATS
+// ============================
+function renderStats() {
+  const races = state.races;
+  const wins = races.filter(r => r.result === 'win');
+  const closed = races.filter(r => r.result !== 'pending');
+  const totalStake = races.reduce((s,r) => s + (r.stake||0), 0);
+  const totalPayout = races.reduce((s,r) => s + (r.payout||0), 0);
+  const profit = totalPayout - totalStake;
+  const roi = totalStake ? Math.round(totalPayout / totalStake * 100) : 0;
+  const winRate = closed.length ? Math.round(wins.length / closed.length * 100) : 0;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-box"><div class="stat-label">総レース数</div><div class="stat-value">${races.length}</div></div>
+    <div class="stat-box"><div class="stat-label">的中数</div><div class="stat-value">${wins.length}</div></div>
+    <div class="stat-box"><div class="stat-label">的中率</div><div class="stat-value">${winRate}%</div></div>
+    <div class="stat-box"><div class="stat-label">回収率</div><div class="stat-value ${roi>=100?'red':'blue'}">${roi}%</div></div>
+    <div class="stat-box"><div class="stat-label">総投資</div><div class="stat-value" style="font-size:1.3rem;">${(totalStake/1000).toFixed(0)}K</div></div>
+    <div class="stat-box"><div class="stat-label">総払戻</div><div class="stat-value" style="font-size:1.3rem;">${(totalPayout/1000).toFixed(0)}K</div></div>
+    <div class="stat-box"><div class="stat-label">損益</div><div class="stat-value ${profit>=0?'red':'blue'}" style="font-size:1.2rem;">${profit>=0?'+':''}${Math.round(profit/1000)}K</div></div>
+  `;
+
+  // Monthly chart
+  const monthMap = {};
+  races.forEach(r => {
+    if (!r.date) return;
+    const m = r.date.slice(0,7);
+    if (!monthMap[m]) monthMap[m] = { s:0, p:0 };
+    monthMap[m].s += r.stake||0;
+    monthMap[m].p += r.payout||0;
+  });
+  const months = Object.keys(monthMap).sort().slice(-6);
+  const maxAbs = Math.max(1, ...months.map(m => Math.abs(monthMap[m].p - monthMap[m].s)));
+  document.getElementById('monthly-chart').innerHTML = months.length ? months.map(m => {
+    const diff = monthMap[m].p - monthMap[m].s;
+    const pct = Math.round(Math.abs(diff) / maxAbs * 100);
+    const color = diff >= 0 ? '#2d8a42' : '#c0392b';
+    return `<div class="chart-row">
+      <div class="chart-label">${m.slice(5)}月</div>
+      <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${pct}%;background:${color};">${diff>=0?'+':''}${(diff/1000).toFixed(1)}K</div></div>
+    </div>`;
+  }).join('') : '<div style="color:#aaa;font-size:0.8rem;">データなし</div>';
+
+  // Venue chart
+  const venueMap = {};
+  races.filter(r => r.venue && r.result !== 'pending').forEach(r => {
+    if (!venueMap[r.venue]) venueMap[r.venue] = {w:0,t:0};
+    venueMap[r.venue].t++;
+    if (r.result === 'win') venueMap[r.venue].w++;
+  });
+  const venues = Object.entries(venueMap).sort((a,b) => b[1].w/b[1].t - a[1].w/a[1].t);
+  document.getElementById('venue-chart').innerHTML = venues.length ? venues.map(([v,d]) => {
+    const pct = Math.round(d.w/d.t*100);
+    return `<div class="chart-row">
+      <div class="chart-label">${v}</div>
+      <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${pct}%;background:var(--green-light);">${pct}%</div></div>
+    </div>`;
+  }).join('') : '<div style="color:#aaa;font-size:0.8rem;">データなし</div>';
+
+  // Bet type chart
+  const btMap = {};
+  races.filter(r => r.betType && r.stake).forEach(r => {
+    if (!btMap[r.betType]) btMap[r.betType] = {s:0,p:0};
+    btMap[r.betType].s += r.stake;
+    btMap[r.betType].p += r.payout||0;
+  });
+  const bts = Object.entries(btMap).sort((a,b) => (b[1].p/b[1].s) - (a[1].p/a[1].s));
+  document.getElementById('bettype-chart').innerHTML = bts.length ? bts.map(([bt,d]) => {
+    const roi = Math.round(d.p/d.s*100);
+    const color = roi >= 100 ? '#c8a84b' : '#777';
+    return `<div class="chart-row">
+      <div class="chart-label">${bt}</div>
+      <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${Math.min(roi,200)/2}%;background:${color};">${roi}%</div></div>
+    </div>`;
+  }).join('') : '<div style="color:#aaa;font-size:0.8rem;">データなし</div>';
+}
+
+// ============================
+// HORSES CRUD
+// ============================
+function addHorse() {
+  const name = document.getElementById('h-name').value.trim();
+  if (!name) { showToast('⚠️ 馬名を入力してください'); return; }
+  const horse = {
+    id: Date.now(),
+    name,
+    age: document.getElementById('h-age').value,
+    trainer: document.getElementById('h-trainer').value,
+    jockey: document.getElementById('h-jockey').value,
+    note: document.getElementById('h-note').value,
+    rating: document.getElementById('h-rating').value,
+    watch: document.getElementById('h-watch').value === '1',
+    added: new Date().toLocaleDateString('ja-JP'),
+  };
+  state.horses.unshift(horse);
+  save();
+  renderHorses();
+  ['h-name','h-age','h-trainer','h-jockey','h-note'].forEach(id => document.getElementById(id).value = '');
+  showToast('🐴 馬メモを追加しました！');
+}
+
+function deleteHorse(id, e) {
+  e.stopPropagation();
+  if (!confirm('この馬メモを削除しますか？')) return;
+  state.horses = state.horses.filter(h => h.id !== id);
+  save();
+  renderHorses();
+  showToast('🗑️ 削除しました');
+}
+
+function renderHorses() {
+  const q = (document.getElementById('horse-search').value || '').trim().toLowerCase();
+  const list = state.horses.filter(h => !q || h.name.toLowerCase().includes(q) || (h.jockey||'').includes(q));
+  const el = document.getElementById('horse-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🐴</div>馬メモがありません</div>`;
+    return;
+  }
+  el.innerHTML = list.map(h => {
+    const stars = '★'.repeat(h.rating) + '☆'.repeat(5 - h.rating);
+    const raceCount = state.races.filter(r => r.horse === h.name).length;
+    return `<div class="horse-item">
+      <div class="horse-avatar">${h.watch ? '👀' : '🐴'}</div>
+      <div class="horse-info">
+        <div class="horse-name">${h.name} ${h.watch ? '<span style="font-size:0.7rem;background:#fff3cd;color:#7a5500;padding:1px 6px;border-radius:10px;">注目</span>' : ''}</div>
+        <div class="horse-meta">${h.age||''} ${h.trainer?'調：'+h.trainer:''} ${h.jockey?'騎：'+h.jockey:''}</div>
+        <div style="font-size:0.75rem;color:var(--gold);margin-top:2px;">${stars}</div>
+        ${h.note ? `<div style="font-size:0.78rem;color:#666;margin-top:4px;white-space:pre-wrap;">${h.note.slice(0,80)}${h.note.length>80?'…':''}</div>` : ''}
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        ${raceCount ? `<div class="horse-record">${raceCount}戦</div>` : ''}
+        <div style="margin-top:6px;"><button class="btn btn-sm btn-danger" onclick="deleteHorse(${h.id}, event)">削除</button></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================
+// DATA IO
+// ============================
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  download('keiba-data.json', json, 'application/json');
+  showToast('📤 JSONをダウンロードしました');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.races || data.horses) {
+        state.races = data.races || [];
+        state.horses = data.horses || [];
+        save();
+        renderRaces();
+        renderHorses();
+        showToast('📥 データをインポートしました！');
+      } else {
+        showToast('⚠️ 無効なデータ形式です');
+      }
+    } catch(err) {
+      showToast('⚠️ ファイルの読み込みに失敗しました');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function exportCSV() {
+  const header = ['レース名','日付','競馬場','グレード','距離','馬場','本命馬','馬番','馬券種別','購入金額','払戻金額','損益','結果','メモ'];
+  const rows = state.races.map(r => [
+    r.name, r.date, r.venue, r.grade, r.dist, r.track, r.horse, r.num, r.betType,
+    r.stake, r.payout, (r.payout||0)-(r.stake||0),
+    {win:'的中',lose:'外れ',pending:'未定'}[r.result], (r.memo||'').replace(/\n/g,' ')
+  ].map(v => `"${v||''}"`).join(','));
+  const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+  download('keiba-races.csv', csv, 'text/csv;charset=utf-8;');
+  showToast('📊 CSVをダウンロードしました');
+}
+
+function resetData() {
+  if (!confirm('本当にすべてのデータを削除しますか？\nこの操作は元に戻せません。')) return;
+  state = { races: [], horses: [], filter: 'all' };
+  save();
+  renderRaces();
+  renderHorses();
+  showToast('🗑️ データを削除しました');
+}
+
+function download(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+// ============================
+// INIT
+// ============================
+load();
+// Set today's date as default
+document.getElementById('r-date').value = new Date().toISOString().split('T')[0];
+renderRaces();
+renderHorses();
+</script>
+</body>
+</html>
